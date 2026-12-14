@@ -15,14 +15,14 @@ const IKON: Record<string, [any, any]> = {
   lainnya: ["apps", "apps-outline"],
 };
 // Kaca: transparan putih + blur (blur hanya di web; di HP cukup transparansi tinggi)
-const KACA: any = {
-  backgroundColor: "rgba(255,255,255,0.82)", borderWidth: 1, borderColor: "rgba(255,255,255,0.95)",
+const kaca = (): any => ({
+  backgroundColor: C.glass, borderWidth: 1, borderColor: C.line,
   ...(Platform.OS === "ios" ? { shadowColor: "#1E3A8A", shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } } : { elevation: 8 }),
   ...(web ? { backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)" } : null),
-};
+});
 
 // Bilah tab kaca yang melayang: pil berisi tab + tombol bulat aksi cepat di kanan (seperti pada video referensi)
-function BilahTab({ state, descriptors, navigation }: any) {
+function BilahTab({ state, descriptors, emitter, navigateToTab }: any) {
   const ins = useSafeAreaInsets();
   const r = useRouter();
   const { user } = useSesi();
@@ -39,29 +39,29 @@ function BilahTab({ state, descriptors, navigation }: any) {
         <Gradasi tinggi={150 + bawah} bands={30} stops={[[0, "rgba(206,222,250,0)"], [1, "rgba(206,222,250,0.96)"]]} />
       </View>
       <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: bawah, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14 }}>
-        <View style={[{ flex: 1, flexDirection: "row", borderRadius: 34, padding: 5 }, KACA]}>
+        <View style={[{ flex: 1, flexDirection: "row", borderRadius: 34, padding: 5 }, kaca()]}>
           {rute.map((route: any) => {
             const fokus = state.routes[state.index]?.key === route.key;
             const opsi = descriptors[route.key]?.options ?? {};
             const [aktif, mati] = IKON[route.name] ?? ["ellipse", "ellipse-outline"];
             const label = typeof opsi.title === "string" ? opsi.title : route.name;
             const tekan = () => {
-              const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-              if (!fokus && !e.defaultPrevented) navigation.navigate(route.name, route.params);
+              const e = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+              if (!fokus && !e.defaultPrevented) navigateToTab(route.key);
             };
             return (
               <Pressable key={route.key} onPress={tekan} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: fokus }}
                 style={{ flex: 1, alignItems: "center", gap: 2, paddingVertical: 8, borderRadius: 28, backgroundColor: fokus ? "rgba(37,99,235,0.13)" : "transparent" }}>
-                <Ionicons name={fokus ? aktif : mati} size={21} color={fokus ? C.primary : "#1B2447"} />
-                <Text numberOfLines={1} style={{ fontSize: 10, fontWeight: fokus ? "800" : "600", color: fokus ? C.primary : "#1B2447" }}>{label}</Text>
+                <Ionicons name={fokus ? aktif : mati} size={21} color={fokus ? C.primary : C.ink} />
+                <Text numberOfLines={1} style={{ fontSize: 10, fontWeight: fokus ? "800" : "600", color: fokus ? C.primary : C.ink }}>{label}</Text>
               </Pressable>
             );
           })}
         </View>
         {(bisaCatat || warga) && (
           <Pressable onPress={() => (warga ? r.push("/bayar-qris" as any) : setMenu(true))} accessibilityRole="button" accessibilityLabel={warga ? "Bayar dengan QRIS" : "Catat baru"}
-            style={({ pressed }) => [{ width: 62, height: 62, borderRadius: 31, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.85 : 1 }, KACA]}>
-            <Ionicons name={warga ? "qr-code-outline" : "add"} size={warga ? 26 : 32} color={C.navy} />
+            style={({ pressed }) => [{ width: 62, height: 62, borderRadius: 31, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.85 : 1 }, kaca()]}>
+            <Ionicons name={warga ? "qr-code-outline" : "add"} size={warga ? 26 : 32} color={C.primaryDark} />
           </Pressable>
         )}
       </View>

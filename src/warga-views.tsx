@@ -6,6 +6,7 @@ import { api } from "../convex/_generated/api";
 import { Screen, T, Card, Badge, Judul, Kosong, Tunggu, AksiBar, Sapaan, UbinAksi, BarisTrx, Kelompok, IkonKotak, kelompokTgl, konfirmasi, jalankan, C, PALET } from "./ui";
 import { rp, namaBulan, tglIndo, hariIni } from "./util";
 import { cetakBukti } from "./cetak";
+import { KartuPengumuman, KartuLayanan } from "./pengumuman-kartu";
 
 function BelumTerhubung() {
   return (
@@ -54,6 +55,8 @@ export function BerandaWarga() {
   const terbaru = (d.riwayat as any[]).filter((x) => !x.batal).slice(0, 6);
   return (
     <Screen tab hero={hero}>
+      <KartuLayanan />
+      <KartuPengumuman />
       {d.kas.length > 0 && <Judul>Rincian per kas</Judul>}
       {d.kas.length > 0 && (
         <Card s={{ gap: 16 }}>
@@ -152,7 +155,7 @@ export function AcaraWarga() {
         const depan = e.tanggal >= hariIni();
         return (
           <Card key={e._id} s={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
-            <IkonKotak ikon="calendar-outline" warna={depan ? C.primaryDark : C.muted} bg={depan ? C.primarySoft : "#EEF0F6"} />
+            <IkonKotak ikon="calendar-outline" warna={depan ? C.primaryDark : C.muted} bg={depan ? C.primarySoft : C.line} />
             <View style={{ flex: 1, gap: 2 }}>
               <T b size={16}>{e.judul}</T>
               <T size={13}>{tglIndo(e.tanggal)}{e.jam ? `, ${e.jam}` : ""}</T>

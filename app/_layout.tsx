@@ -1,4 +1,5 @@
 import { Component, ReactNode, useEffect, useState } from "react";
+import { TemaProvider } from "../src/tema";
 import { Text, View } from "react-native";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
@@ -81,6 +82,15 @@ function Guard() {
       <Stack.Screen name="log" options={judul("Log aktivitas")} />
       <Stack.Screen name="pengaturan" options={judul("Pengaturan RT & template")} />
       <Stack.Screen name="keamanan" options={judul("Keamanan")} />
+      <Stack.Screen name="reset-data" options={judul("Reset data")} />
+      <Stack.Screen name="pengumuman" options={judul("Pengumuman")} />
+      <Stack.Screen name="pengumuman-form" options={judul("Pengumuman")} />
+      <Stack.Screen name="kontak" options={judul("Kontak penting")} />
+      <Stack.Screen name="kontak-form" options={judul("Kontak")} />
+      <Stack.Screen name="layanan" options={judul("Layanan warga")} />
+      <Stack.Screen name="layanan-form" options={judul("Pengajuan baru")} />
+      <Stack.Screen name="polling" options={judul("Polling warga")} />
+      <Stack.Screen name="polling-form" options={judul("Polling baru")} />
     </Stack>
   );
 }
@@ -98,7 +108,7 @@ export default function Root() {
     <ConvexProvider client={convex}>
       <SesiProvider>
         <StatusBar style="light" />
-        <Pelindung><Guard /></Pelindung>
+        <Pelindung><TemaProvider><Guard /></TemaProvider></Pelindung>
         <GerbangSplash />
       </SesiProvider>
     </ConvexProvider>

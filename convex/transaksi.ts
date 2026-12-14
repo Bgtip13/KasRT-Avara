@@ -95,8 +95,8 @@ export const daftarBayar = query({
     await wajibStaf(ctx, a.token);
     const kasId = a.kasId;
     const rows = kasId
-      ? await ctx.db.query("pembayaran").withIndex("by_kas", (q) => q.eq("kasId", kasId)).order("desc").take(150)
-      : await ctx.db.query("pembayaran").order("desc").take(150);
+      ? await ctx.db.query("pembayaran").withIndex("by_kas", (q) => q.eq("kasId", kasId)).order("desc").take(400)
+      : await ctx.db.query("pembayaran").order("desc").take(400);
     return await Promise.all(rows.map((p) => perkaya(ctx, p)));
   },
 });
@@ -191,8 +191,8 @@ export const daftarKeluar = query({
     await wajibStaf(ctx, a.token);
     const kasId = a.kasId;
     const rows = kasId
-      ? await ctx.db.query("pengeluaran").withIndex("by_kas", (q) => q.eq("kasId", kasId)).order("desc").take(150)
-      : await ctx.db.query("pengeluaran").order("desc").take(150);
+      ? await ctx.db.query("pengeluaran").withIndex("by_kas", (q) => q.eq("kasId", kasId)).order("desc").take(400)
+      : await ctx.db.query("pengeluaran").order("desc").take(400);
     return await Promise.all(rows.map((p) => perkayaKeluar(ctx, p)));
   },
 });

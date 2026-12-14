@@ -9,28 +9,40 @@ import { ConvexError } from "convex/values";
 import { tglIndo, hariIni, namaBulan, geserBulan } from "./util";
 
 // Palet mengikuti referensi video: navy pekat, kaca (glass) transparan, biru listrik sebagai aksen.
-export const C = {
-  bg: "#F2F5FB",
-  card: "#FFFFFF",
-  solid: "#FFFFFF",
-  primary: "#2563EB", primaryDark: "#1D4ED8", primarySoft: "#E6EDFF",
-  accent: "#06B6D4", violet: "#7C5CFC",
-  ink: "#0B1230", muted: "#5E6A8A",
-  line: "#E4E9F4", glass: "rgba(255,255,255,0.78)",
-  navy: "#070B1F", navy2: "#0E1A4A",
+const TERANG = {
+  bg: "#EDEFE9", card: "#FFFFFF", solid: "#FFFFFF",
+  primary: "#15532E", primaryDark: "#0F3D22", primarySoft: "#E6EFE8",
+  accent: "#2F9E6B", violet: "#B8962E",
+  ink: "#1F2A22", muted: "#667068",
+  line: "#E3E7DF", glass: "rgba(255,255,255,0.78)",
+  navy: "#0F3D22", navy2: "#15532E",
   danger: "#DC2626", dangerSoft: "#FEE2E2",
   warn: "#B45309", warnSoft: "#FEF3C7",
   ok: "#15803D", okSoft: "#DCFCE7",
 };
-// Warna segmen/legenda (biru, oranye, ungu, teal, merah, langit)
-export const PALET = ["#2F55D4", "#F2A33A", "#6C4FE0", "#18B6A8", "#E2506A", "#0EA5E9"];
+const GELAP: typeof TERANG = {
+  bg: "#0F1511", card: "#18211B", solid: "#18211B",
+  primary: "#28804F", primaryDark: "#86D4A5", primarySoft: "#1E3A2A",
+  accent: "#4ADE80", violet: "#E0C26A",
+  ink: "#E8EEE9", muted: "#9AA79E",
+  line: "#2A362D", glass: "rgba(24,33,27,0.82)",
+  navy: "#0A110D", navy2: "#123021",
+  danger: "#F87171", dangerSoft: "#3B1D1D",
+  warn: "#FBBF24", warnSoft: "#3A2E12",
+  ok: "#4ADE80", okSoft: "#14301F",
+};
+// Palet aktif. Nilainya diganti oleh terapkanTema() lalu seluruh layar dipasang ulang (lihat src/tema.tsx).
+export const C = { ...TERANG };
+export const terapkanTema = (mode: "terang" | "gelap") => { Object.assign(C, mode === "gelap" ? GELAP : TERANG); };
+// Warna segmen/legenda (hijau, oranye, biru, teal, merah, ungu)
+export const PALET = ["#2F8F5B", "#F2A33A", "#3B82C4", "#18B6A8", "#E2506A", "#8B6CD6"];
 // Kaca transparan di atas latar gelap
 export const GLASS: ViewStyle = { backgroundColor: "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: "rgba(255,255,255,0.24)" };
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 const ios = Platform.OS === "ios";
 // Bayangan halus: kartu tampak "terangkat" tanpa ramai
-const SOFT: ViewStyle = ios ? { shadowColor: "#1E3A8A", shadowOpacity: 0.07, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } } : { elevation: 1 };
+const SOFT: ViewStyle = ios ? { shadowColor: "#0F3D22", shadowOpacity: 0.07, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } } : { elevation: 1 };
 
 /* ------------------------------------------------------------------ Latar */
 
@@ -78,19 +90,19 @@ export function Gradasi({ stops, bands = 40, tinggi, style }: { stops: GradStop[
 }
 
 // Latar kepala layar: navy pekat di atas, memudar ke biru terang tepat di belakang tepi lembar putih
-export const GRAD_KEPALA: GradStop[] = [[0, "#05070F"], [0.5, "#0B1747"], [0.8, "#2449B8"], [1, "#86AEF2"]];
+export const GRAD_KEPALA: GradStop[] = [[0, "#06140C"], [0.5, "#0F3D22"], [0.8, "#15532E"], [1, "#5FA37A"]];
 // Latar layar sambut/login: teal terang di atas, indigo lalu navy di bawah
-export const GRAD_SAMBUT: GradStop[] = [[0, "#8BE6DC"], [0.25, "#5BC4DD"], [0.5, "#2E55BA"], [0.78, "#101A52"], [1, "#070B1F"]];
+export const GRAD_SAMBUT: GradStop[] = [[0, "#B7E4C7"], [0.25, "#7FC8A0"], [0.5, "#2F7A4F"], [0.78, "#0F3D22"], [1, "#06140C"]];
 
 export function KepalaLatar() {
   return (
     <>
       {/* perpanjangan ke atas supaya tarikan berlebih (overscroll) tetap gelap */}
-      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: -1400, height: 1400, backgroundColor: "#05070F" }} />
+      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: -1400, height: 1400, backgroundColor: "#06140C" }} />
       <Gradasi stops={GRAD_KEPALA} />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
-        <Orb size={380} color="#4F7DFF" peak={0.22} layers={10} style={{ right: -150, bottom: -170 }} />
-        <Orb size={300} color="#7C5CFC" peak={0.16} layers={10} style={{ left: -140, top: -60 }} />
+        <Orb size={380} color="#3FA56B" peak={0.22} layers={10} style={{ right: -150, bottom: -170 }} />
+        <Orb size={300} color="#B8962E" peak={0.16} layers={10} style={{ left: -140, top: -60 }} />
       </View>
     </>
   );
@@ -182,8 +194,8 @@ export function Screen({ children, scroll = true, tab, plain, title, sub, hero, 
   );
 }
 
-export const T = ({ children, b, s, c, size }: { children?: ReactNode; b?: boolean; s?: any; c?: string; size?: number }) => (
-  <Text style={[{ color: c ?? C.ink, fontSize: size ?? 15, fontWeight: b ? "700" : "400" }, s]}>{children}</Text>
+export const T = ({ children, b, s, c, size, lines }: { children?: ReactNode; b?: boolean; s?: any; c?: string; size?: number; lines?: number }) => (
+  <Text numberOfLines={lines} style={[{ color: c ?? C.ink, fontSize: size ?? 15, fontWeight: b ? "700" : "400" }, s]}>{children}</Text>
 );
 
 // Judul bagian: tebal, tanpa huruf kapital semua; tautan kecil opsional di kanan ("Lihat semua")
@@ -197,7 +209,7 @@ export const Judul = ({ children, aksi, onAksi }: { children: ReactNode; aksi?: 
 /* ------------------------------------------------------------------ Kartu */
 
 export const Card = ({ children, s, onPress }: { children: ReactNode; s?: ViewStyle; onPress?: () => void }) => {
-  const st: ViewStyle = { backgroundColor: C.card, borderRadius: 22, padding: 16, gap: 4, borderWidth: 1, borderColor: "#ECEFF8", ...SOFT, ...s };
+  const st: ViewStyle = { backgroundColor: C.card, borderRadius: 22, padding: 16, gap: 4, borderWidth: 1, borderColor: C.line, ...SOFT, ...s };
   return onPress
     ? <Pressable onPress={onPress} style={({ pressed }) => [st, pressed && { opacity: 0.88 }]}>{children}</Pressable>
     : <View style={st}>{children}</View>;
@@ -206,8 +218,8 @@ export const Card = ({ children, s, onPress }: { children: ReactNode; s?: ViewSt
 // Kartu utama berwarna (dipertahankan untuk layar lain)
 export const Hero = ({ children, s }: { children: ReactNode; s?: ViewStyle }) => (
   <View style={{ backgroundColor: C.navy2, borderRadius: 26, padding: 20, gap: 4, overflow: "hidden", ...(ios ? { shadowColor: C.primary, shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 10 } } : { elevation: 3 }), ...s }}>
-    <View pointerEvents="none" style={{ position: "absolute", width: 240, height: 240, borderRadius: 120, backgroundColor: "#4F7DFF", opacity: 0.3, top: -110, right: -70 }} />
-    <View pointerEvents="none" style={{ position: "absolute", width: 200, height: 200, borderRadius: 100, backgroundColor: "#8B5CF6", opacity: 0.3, bottom: -120, left: -60 }} />
+    <View pointerEvents="none" style={{ position: "absolute", width: 240, height: 240, borderRadius: 120, backgroundColor: "#3FA56B", opacity: 0.3, top: -110, right: -70 }} />
+    <View pointerEvents="none" style={{ position: "absolute", width: 200, height: 200, borderRadius: 100, backgroundColor: "#B8962E", opacity: 0.3, bottom: -120, left: -60 }} />
     {children}
   </View>
 );
@@ -268,7 +280,7 @@ export function BarSegmen({ data }: { data: { label: string; nilai: number; warn
   const total = data.reduce((a, x) => a + Math.max(0, x.nilai), 0);
   return (
     <View style={{ gap: 12, marginTop: 6 }}>
-      <View style={{ flexDirection: "row", height: 7, borderRadius: 4, overflow: "hidden", backgroundColor: "#E8ECF6", gap: 2 }}>
+      <View style={{ flexDirection: "row", height: 7, borderRadius: 4, overflow: "hidden", backgroundColor: C.line, gap: 2 }}>
         {total > 0 && data.filter((x) => x.nilai > 0).map((x) => <View key={x.label} style={{ flex: x.nilai, backgroundColor: x.warna }} />)}
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: 6 }}>
@@ -298,6 +310,27 @@ export function kelompokTgl<X extends { tanggal: string }>(rows: X[]): { tanggal
     if (g && g.tanggal === x.tanggal) g.rows.push(x); else out.push({ tanggal: x.tanggal, rows: [x] });
   }
   return out;
+}
+// Kelompok per bulan (urut terbaru): untuk riwayat panjang agar mudah dibaca per bulan dan tahun
+export function kelompokBulan<X extends { tanggal: string }>(rows: X[]): { bulan: string; rows: X[] }[] {
+  const out: { bulan: string; rows: X[] }[] = [];
+  for (const x of rows) {
+    const b = x.tanggal.slice(0, 7);
+    const g = out[out.length - 1];
+    if (g && g.bulan === b) g.rows.push(x); else out.push({ bulan: b, rows: [x] });
+  }
+  return out;
+}
+export function KelompokBulan({ bulan, jumlah, total, children }: { bulan: string; jumlah: number; total?: string; children: ReactNode }) {
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginHorizontal: 6 }}>
+        <Text style={{ color: C.ink, fontWeight: "800", fontSize: 16 }}>{namaBulan(bulan).replace(/\s*\d{4}$/, "")}</Text>
+        <Text style={{ color: C.muted, fontWeight: "600", fontSize: 13 }}>{jumlah} catatan{total ? ` · ${total}` : ""}</Text>
+      </View>
+      {children}
+    </View>
+  );
 }
 export function Kelompok({ tanggal, total, children }: { tanggal: string; total?: string; children: ReactNode }) {
   return (
@@ -352,7 +385,7 @@ export function Btn({ label, onPress, kind = "primary", disabled, loading, s, ic
   const bg = kind === "primary" ? C.primary : kind === "danger" ? C.danger : kind === "soft" ? C.primarySoft : kind === "terang" ? "#FFFFFF" : kind === "kaca" ? "rgba(255,255,255,0.14)" : C.solid;
   const fg = kind === "ghost" || kind === "soft" ? C.primaryDark : kind === "terang" ? C.navy : "#fff";
   const glow: ViewStyle = kind === "primary" || kind === "danger" ? (ios ? { shadowColor: kind === "danger" ? C.danger : C.primary, shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 5 } } : { elevation: 2 }) : {};
-  const garis = kind === "ghost" ? { borderWidth: 1.5, borderColor: "rgba(37,99,235,0.3)" } : kind === "kaca" ? { borderWidth: 1, borderColor: "rgba(255,255,255,0.26)" } : { borderWidth: 0 };
+  const garis = kind === "ghost" ? { borderWidth: 1.5, borderColor: C.primary + "4D" } : kind === "kaca" ? { borderWidth: 1, borderColor: "rgba(255,255,255,0.26)" } : { borderWidth: 0 };
   return (
     <Pressable onPress={onPress} disabled={disabled || loading}
       style={({ pressed }) => [{ backgroundColor: bg, borderRadius: 999, paddingVertical: small ? 10 : 15, paddingHorizontal: small ? 14 : 20, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.45 : pressed ? 0.88 : 1 }, garis, glow, s]}>
@@ -371,7 +404,7 @@ export function Field({ label, ...p }: { label: string } & TextInputProps) {
   return (
     <View style={{ gap: 6 }}>
       {!!label && <Text style={{ color: C.muted, fontSize: 13, fontWeight: "600", marginLeft: 2 }}>{label}</Text>}
-      <TextInput placeholderTextColor="#98A5C3" {...p}
+      <TextInput placeholderTextColor={C.muted} {...p}
         onFocus={(e) => { setFokus(true); p.onFocus?.(e); }}
         onBlur={(e) => { setFokus(false); p.onBlur?.(e); }}
         style={[{ backgroundColor: C.solid, borderWidth: fokus ? 1.5 : 1, borderColor: fokus ? C.primary : C.line, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: C.ink }, p.multiline ? { minHeight: 110, textAlignVertical: "top" } : null, p.style]} />
@@ -385,10 +418,10 @@ export function SearchBar({ value, onChangeText, placeholder = "Cari…", s, aut
   return (
     <View style={[{ flexDirection: "row", alignItems: "center", backgroundColor: C.solid, borderRadius: 999, borderWidth: fokus ? 1.5 : 1, borderColor: fokus ? C.primary : C.line, paddingHorizontal: 16, height: 48, gap: 8 }, s]}>
       <Ionicons name="search" size={18} color={C.muted} />
-      <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#98A5C3" autoFocus={autoFocus}
+      <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={C.muted} autoFocus={autoFocus}
         onFocus={() => setFokus(true)} onBlur={() => setFokus(false)} returnKeyType="search" autoCorrect={false} autoCapitalize="none"
         style={{ flex: 1, fontSize: 15, color: C.ink, paddingVertical: 0 }} />
-      {value.length > 0 && <Pressable onPress={() => onChangeText("")} hitSlop={10}><Ionicons name="close-circle" size={18} color="#98A5C3" /></Pressable>}
+      {value.length > 0 && <Pressable onPress={() => onChangeText("")} hitSlop={10}><Ionicons name="close-circle" size={18} color={C.muted} /></Pressable>}
     </View>
   );
 }
@@ -566,7 +599,7 @@ export function FieldTanggal({ label, value, onChange }: { label: string; value:
       {!!label && <Text style={{ color: C.muted, fontSize: 13, fontWeight: "600", marginLeft: 2 }}>{label}</Text>}
       <Pressable onPress={() => setBuka(true)} accessibilityRole="button" accessibilityLabel={`${label}, ${ada ? tglIndo(value) : "belum dipilih"}. Ketuk untuk membuka kalender`}
         style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.solid, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, opacity: pressed ? 0.85 : 1 })}>
-        <Text style={{ flex: 1, fontSize: 16, color: ada ? C.ink : "#98A5C3" }}>{ada ? tglIndo(value) : "Pilih tanggal"}</Text>
+        <Text style={{ flex: 1, fontSize: 16, color: ada ? C.ink : C.muted }}>{ada ? tglIndo(value) : "Pilih tanggal"}</Text>
         <Ionicons name="calendar-outline" size={20} color={C.primaryDark} />
       </Pressable>
       <KalenderModal tampil={buka} awal={value} onBatal={() => setBuka(false)} onPilih={(t) => { setBuka(false); onChange(t); }} />

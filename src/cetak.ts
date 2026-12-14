@@ -106,3 +106,15 @@ export async function cetakTunggakan(list: any[], p: Record<string, string>) {
     <table><tr><th>No</th><th>No. Rumah</th><th>Nama</th><th>Rincian</th><th class="r">Total</th></tr>${rows || "<tr><td colspan=5>-</td></tr>"}
     <tr><td colspan=4><b>Jumlah</b></td><td class="r"><b>${rp(total)}</b></td></tr></table></div>`);
 }
+
+// Surat keterangan/pengantar untuk pengajuan warga yang disetujui
+export async function cetakSurat(sr: any, p: Record<string, string>) {
+  const tgl = tglIndo(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10));
+  const sebutan = p.sebutanKetua || "Ketua RT";
+  await pdf(`<div class="page"><div class="kop">${logo(p)}<b>${esc(p.namaRT || "RT")}</b><br>${esc(p.alamatRT || "")}</div><h2>${esc(String(sr.judul).toUpperCase())}</h2>
+    <div class="isi">Yang bertanda tangan di bawah ini, ${esc(sebutan)} ${esc(p.namaRT || "RT")}, menerangkan bahwa:<br><br>
+    Nama: <b>${esc(sr.pemohon)}</b><br>${sr.noRumah ? `Rumah No.: ${esc(sr.noRumah)}<br>` : ""}<br>
+    adalah benar warga yang berdomisili di lingkungan kami. Surat ini dibuat untuk keperluan: ${esc(sr.deskripsi)}.<br><br>
+    Demikian surat ini dibuat untuk dipergunakan sebagaimana mestinya.</div>
+    <div class="ttd">${esc(tgl)}<br>${esc(sebutan)}<br><br><br><br><b>${esc(p.ketua || "")}</b></div></div>`);
+}

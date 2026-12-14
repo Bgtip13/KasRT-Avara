@@ -181,3 +181,6 @@ export function parseBarisKeluar(rows: any[]): BarisKeluar[] {
     return { tanggal: tanggal ?? "", kas, keterangan, jumlah: jumlah ?? 0, masalah };
   });
 }
+
+// Tanggal Indonesia dari cap waktu (ms), zona WIB
+export const tglMs = (ms: number) => tglIndo(new Date(ms + 7 * 3600e3).toISOString().slice(0, 10));

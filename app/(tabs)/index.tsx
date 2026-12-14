@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { KartuPengumuman, KartuLayanan } from "../../src/pengumuman-kartu";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -79,6 +80,9 @@ function BerandaStaf() {
           <T size={13} c="#92400E">Ketuk untuk memeriksa bukti bayar warga.</T>
         </Card>
       )}
+
+      <KartuLayanan />
+      <KartuPengumuman />
 
       <Judul aksi="Laporan" onAksi={go("/laporan")}>Ringkasan bulan ini</Judul>
       <Card s={{ gap: 2 }}>

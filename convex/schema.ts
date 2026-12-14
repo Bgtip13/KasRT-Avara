@@ -127,6 +127,28 @@ export default defineSchema({
     noKuitansi: v.optional(v.string()),
   }).index("by_status", ["status"]).index("by_warga", ["wargaId"]),
 
+  // Layanan warga: pengumuman, kontak penting, polling
+  pengumuman: defineTable({ judul: v.string(), isi: v.string(), kategori: v.string(), sematkan: v.boolean(), pembuat: v.string() }),
+  kontak: defineTable({ nama: v.string(), telepon: v.string(), keterangan: v.optional(v.string()), urutan: v.number() }),
+  polling: defineTable({ pertanyaan: v.string(), opsi: v.array(v.string()), tutup: v.boolean(), pembuat: v.string() }),
+  suara: defineTable({ pollingId: v.id("polling"), userId: v.id("users"), pilihan: v.number() })
+    .index("by_polling", ["pollingId"])
+    .index("by_polling_user", ["pollingId", "userId"]),
+
+  // Layanan warga: laporan masalah, permintaan bantuan, pengajuan surat (satu tabel, dibedakan "tipe")
+  layanan: defineTable({
+    tipe: v.union(v.literal("lapor"), v.literal("bantuan"), v.literal("surat")),
+    judul: v.string(),
+    kategori: v.optional(v.string()), // kategori laporan / tingkat urgensi bantuan
+    lokasi: v.optional(v.string()),
+    deskripsi: v.string(),
+    status: v.string(),
+    userId: v.id("users"),
+    pemohon: v.string(),
+    noRumah: v.optional(v.string()),
+    catatan: v.array(v.object({ oleh: v.string(), teks: v.string(), waktu: v.number() })),
+  }).index("by_user", ["userId"]).index("by_status", ["status"]),
+
   pengaturan: defineTable({ kunci: v.string(), nilai: v.string() }).index("by_kunci", ["kunci"]),
 
   log: defineTable({ userId: v.id("users"), nama: v.string(), aksi: v.string(), detail: v.string() }),
