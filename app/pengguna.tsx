@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Alert, Linking, Share, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useQ, useM, useSesi, NAMA_ROLE, Role } from "../src/session";
 import { api } from "../convex/_generated/api";
 import { Screen, T, Card, Btn, Field, Chip, Chips, Badge, Avatar, Tunggu, SearchBar, PilihList, IsianModal, Sheet, SheetItem, Segmen, Kosong, konfirmasi, C, jalankan, pesanError } from "../src/ui";
@@ -173,7 +174,10 @@ function DaftarPengguna() {
   const ubah = useM(api.users.ubah);
   const reset = useM(api.users.resetPin);
   const hapus = useM(api.users.hapus);
+  const hapusMassal = useM(api.users.hapusMassal);
   const { tampilPin } = usePin();
+  const [pilih, setPilih] = useState<Set<string> | null>(null); // null = bukan mode pilih
+  const [proses, setProses] = useState(false);
   const [cari, setCari] = useState("");
   const [saring, setSaring] = useState<"semua" | Role>("semua");
   const [banyak, setBanyak] = useState(HALAMAN);
@@ -190,6 +194,37 @@ function DaftarPengguna() {
   const tampil = useMemo(() => (us ?? []).filter((u: any) =>
     (saring === "semua" || u.role === saring) && (!q || [u.nama, u.phone, u.noRumah ?? ""].join(" ").toLowerCase().includes(q))
   ), [us, saring, q]);
+
+  // Hanya yang sedang tampil di pencarian/filter yang ikut terhapus; akun sendiri tidak bisa dipilih
+  const bisaDipilih = tampil.filter((u: any) => u.phone !== saya);
+  const terpilih = bisaDipilih.filter((u: any) => pilih?.has(u._id));
+  const semuaTerpilih = bisaDipilih.length > 0 && terpilih.length === bisaDipilih.length;
+  const centang = (id: string) => setPilih((lama) => {
+    const baru = new Set(lama);
+    if (!baru.delete(id)) baru.add(id);
+    return baru;
+  });
+
+  const hapusTerpilih = () => {
+    const ids = terpilih.map((u: any) => u._id);
+    const nama = terpilih.slice(0, 5).map((u: any) => u.nama).join(", ") + (ids.length > 5 ? `, dan ${ids.length - 5} lainnya` : "");
+    konfirmasi(`Hapus ${ids.length} akun?`, `${nama}.\n\nAkun dan perangkat loginnya dihapus permanen. Akun yang pernah mencatat transaksi dilewati.`, "Hapus", async () => {
+      setProses(true);
+      let jumlah = 0; const dilewati: any[] = [];
+      try {
+        for (let i = 0; i < ids.length; i += 50) {
+          const r = await hapusMassal({ ids: ids.slice(i, i + 50) });
+          jumlah += r.jumlah; dilewati.push(...r.dilewati);
+        }
+        setPilih(null);
+        const rincian = dilewati.slice(0, 8).map((d) => `${d.nama}: ${d.alasan}`).join("\n");
+        Alert.alert(`${jumlah} akun dihapus`, dilewati.length ? `${dilewati.length} dilewati.\n${rincian}` : undefined);
+      } catch (e) {
+        Alert.alert("Gagal", `${jumlah} akun sudah terhapus. ${pesanError(e)}`);
+      }
+      setProses(false);
+    });
+  };
 
   const menu = (u: any): SheetItem[] => {
     const diri = u.phone === saya;
@@ -214,12 +249,26 @@ function DaftarPengguna() {
       {SEMUA.map((k) => <Chip key={k} label={`${label(k)} (${jumlah[k] ?? 0})`} aktif={saring === k} onPress={() => { setSaring(k); setBanyak(HALAMAN); }} />)}
     </Chips>
     {!us ? <Tunggu /> : tampil.length === 0 ? <Kosong ikon="people-outline" teks="Tidak ada pengguna yang cocok." /> : (<>
-      <T size={12} c={C.muted} s={{ marginLeft: 4 }}>{tampil.length} pengguna. Ketuk untuk membuka menu.</T>
+      {pilih ? (
+        <Card s={{ gap: 10 }}>
+          <T b>{terpilih.length} akun dipilih</T>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Btn small kind="soft" label={semuaTerpilih ? "Kosongkan" : `Pilih semua (${bisaDipilih.length})`} disabled={proses} onPress={() => setPilih(new Set(semuaTerpilih ? [] : bisaDipilih.map((u: any) => u._id)))} s={{ flex: 1 }} />
+            <Btn small kind="ghost" label="Batal" disabled={proses} onPress={() => setPilih(null)} />
+          </View>
+          <Btn small kind="danger" icon="trash-outline" label={`Hapus (${terpilih.length})`} loading={proses} disabled={!terpilih.length} onPress={hapusTerpilih} />
+        </Card>
+      ) : (<>
+        <Btn small kind="ghost" icon="checkbox-outline" label="Pilih banyak" onPress={() => setPilih(new Set())} />
+        <T size={12} c={C.muted} s={{ marginLeft: 4 }}>{tampil.length} pengguna. Ketuk untuk membuka menu.</T>
+      </>)}
       {tampil.slice(0, banyak).map((u: any) => {
         const isWarga = u.role === "warga";
         return (
-          <Card key={u._id} onPress={() => setBuka(u)} s={{ opacity: u.aktif ? 1 : 0.55 }}>
+          <Card key={u._id} onPress={() => { if (!pilih) setBuka(u); else if (!proses && u.phone !== saya) centang(u._id); }}
+            s={{ opacity: u.aktif ? 1 : 0.55, ...(pilih?.has(u._id) ? { borderColor: C.primary, backgroundColor: C.primarySoft } : null) }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              {pilih && <Ionicons name={u.phone === saya ? "lock-closed-outline" : pilih.has(u._id) ? "checkbox" : "square-outline"} size={22} color={u.phone === saya ? C.muted : C.primaryDark} />}
               <Avatar nama={u.nama} />
               <View style={{ flex: 1, gap: 2 }}>
                 <T b>{u.nama}{u.phone === saya ? " (Anda)" : ""}</T>
